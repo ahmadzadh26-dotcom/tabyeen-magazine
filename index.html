@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مجله الکترونیکی تبیین | فلیپ‌بوک تعاملی</title>
+  <!-- فونت فارسی وزیرمتن با فالبک سیستمی -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            lapis: '#102A43',       /* لاجوردی */
+            'lapis-deep': '#091A2B',
+            turquoise: '#1CA9A6',   /* فیروزه‌ای نیشابور */
+            crimson: '#8B1E2D',     /* لاکی عنابی */
+            gold: '#C99A2E',        /* طلایی زعفرانی */
+            'gold-soft': '#E5C675',
+            parchment: '#F7F1E3',   /* کرم ترمه */
+            'parchment-dark': '#EDE3CC',
+            ink: '#1E1E1E',         /* سیاه مرکبی */
+          },
+          fontFamily: {
+            vazir: ['Vazirmatn', 'Tahoma', 'Arial', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* الزامات حیاتی برای جلوگیری از بیرون‌زدگی متن در موبایل */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+      background-color: #0b1c2c;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(28, 169, 166, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(201, 154, 46, 0.12) 0%, transparent 45%),
+        linear-gradient(rgba(201, 154, 46, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201, 154, 46, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      color: #1E1E1E;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    /* صحنه نمایش صفحات فلیپ‌بوک */
+    .book-stage {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      padding: 14px 10px 96px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      flex: 1;
+      perspective: 1600px;
+    }
+
+    /* کارت هر صفحه با پدینگ دقیق 20px 18px 96px و عدم بیرون‌زدگی */
+    .page-card {
+      width: 100%;
+      max-width: 780px;
+      min-height: calc(100vh - 150px);
+      background-color: #F7F1E3;
+      border: 2px solid #C99A2E;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 5px #F7F1E3,
+        inset 0 0 0 6px rgba(201, 154, 46, 0.55);
+      border-radius: 14px;
+      position: relative;
+      display: none;
+      flex-direction: column;
+      padding: 20px 18px 96px 18px;
+      overflow-x: hidden;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      box-sizing: border-box;
+    }
+
+    .page-card.active {
+      display: flex;
+      animation: pageEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .page-card.enter-prev {
+      animation: pageEnterPrev 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .page-card.cover-page {
+      background:
+        radial-gradient(circle at top center, rgba(28, 169, 166, 0.22), transparent 60%),
+        linear-gradient(155deg, #102A43 0%, #091A2B 60%, #102A43 100%);
+      color: #F7F1E3;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 6px #0f253a,
+        inset 0 0 0 7px rgba(201, 154, 46, 0.7);
+    }
+
+    @keyframes pageEnter {
+      0% { opacity: 0; transform: rotateY(-10deg) scale(0.98); }
+      100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
+
+    @keyframes pageEnterPrev {
+      0% { opacity: 0; transform: rotateY(10deg) scale(0.98); }
+      100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
+
+    /* نقوش هندسی ایرانی روی گوشه‌ها */
+    .corner-ornament {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: #C99A2E;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .corner-tl { top: 10px; left: 10px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 5px; }
+    .corner-tr { top: 10px; right: 10px; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 5px; }
+    .corner-bl { bottom: 10px; left: 10px; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 5px; }
+    .corner-br { bottom: 10px; right: 10px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 5px; }
+
+    /* خط تزئینی ایرانی */
+    .iranian-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    .iranian-divider::before,
+    .iranian-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #C99A2E, transparent);
+    }
+    .iranian-divider-diamond {
+      width: 8px;
+      height: 8px;
+      background-color: #1CA9A6;
+      border: 1px solid #C99A2E;
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      transition: all 0.2s ease;
+    }
+    .nav-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(28, 169, 166, 0.35);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* منوی کشویی فهرست مطالب */
+    .toc-drawer {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toc-drawer.closed { transform: translateX(100%); }
+    .toc-drawer.open { transform: translateX(0); }
+
+    /* تضمین شکستن درست خطوط در همه تگ‌های متنی */
+    p, h1, h2, h3, li, span, div, button {
+      max-width: 100%;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+  </style>
+</head>
+<body class="font-vazir antialiased flex flex-col min-h-screen">
+
+  <!-- نوار ابزار بالایی -->
+  <header class="w-full bg-lapis/95 border-b border-gold/50 backdrop-blur-md sticky top-0 z-40 px-3 sm:px-6 py-2.5 shadow-lg">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <button id="tocToggleBtn" class="nav-btn flex items-center gap-1.5 bg-turquoise/15 hover:bg-turquoise text-parchment hover:text-lapis-deep border border-turquoise/60 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold shrink-0">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10"/>
+        </svg>
+        <span>فهرست مطالب</span>
+      </button>
+
+      <div class="text-center hidden sm:block truncate">
+        <h1 class="text-gold-soft font-bold text-sm tracking-wide">مجله الکترونیکی تبیین</h1>
+        <p class="text-[11px] text-parchment/75">کانون هنر و دیجیتال دانشگاه آزاد اسلامی واحد اهواز</p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="topPageIndicator" class="bg-crimson/90 text-parchment text-xs font-bold px-2.5 py-1 rounded-md border border-gold/40">
+          صفحه ۱ از ۱۵
+        </span>
+        <button id="fullscreenBtn" title="حالت تمام‌صفحه" class="nav-btn bg-gold/15 hover:bg-gold text-gold-soft hover:text-lapis-deep border border-gold/60 rounded-lg p-1.5 sm:px-2.5 sm:py-1.5 flex items-center gap-1 text-xs font-semibold">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+          </svg>
+          <span class="hidden md:inline">تمام‌صفحه</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- منوی کشویی فهرست مطالب -->
+  <div id="tocBackdrop" class="fixed inset-0 bg-black/60 z-40 hidden backdrop-blur-sm"></div>
+  <aside id="tocDrawer" class="toc-drawer closed fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-lapis-deep border-l-2 border-gold z-50 flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-gold/40 flex items-center justify-between bg-lapis">
+      <div>
+        <h2 class="text-gold-soft font-bold text-base">فهرست مطالب هوشمند</h2>
+        <p class="text-[11px] text-parchment/70 mt-0.5">برای پرش مستقیم کلیک کنید</p>
+      </div>
+      <button id="tocCloseBtn" class="text-parchment hover:text-gold text-xl font-bold w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center">×</button>
+    </div>
+    <nav id="tocList" class="flex-1 overflow-y-auto p-3 space-y-1.5 text-sm"></nav>
+    <div class="p-3 border-t border-gold/30 text-[11px] text-parchment/70 text-center bg-lapis/70">
+      مدیرمسئول: سید حسین احمدزاده بزاز
+    </div>
+  </aside>
+
+  <!-- صحنه اصلی صفحات -->
+  <main id="flipbookStage" class="book-stage">
+
+    <!-- ==================== صفحه ۱: روی جلد ==================== -->
+    <section class="page-card cover-page active justify-between text-center" data-page="1" data-title="روی جلد">
+      <div class="corner-ornament corner-tl"></div>
+      <div class="corner-ornament corner-tr"></div>
+      <div class="corner-ornament corner-bl"></div>
+      <div class="corner-ornament corner-br"></div>
+
+      <!-- سرصفحه جلد با آرم رسمی SVG دانشگاه آزاد اسلامی واحد اهواز در گوشه بالا -->
+      <div class="w-full flex items-center justify-between gap-2 z-10 border-b border-gold/30 pb-3">
+        <!-- آرم دانشگاه آزاد اسلامی واحد اهواز (SVG برداری) -->
+        <div class="flex items-center gap-2 bg-white/10 border border-gold/50 rounded-xl px-2.5 py-1.5 text-right">
+          <svg class="w-10 h-10 shrink-0" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="آرم دانشگاه آزاد اسلامی واحد اهواز">
+            <rect x="6" y="6" width="68" height="68" rx="14" fill="#102A43" stroke="#C99A2E" stroke-width="3"/>
+            <path d="M40 16 L60 30 L60 56 L40 66 L20 56 L20 30 Z" fill="rgba(28,169,166,0.22)" stroke="#1CA9A6" stroke-width="2"/>
+            <path d="M28 50 L40 24 L52 50" stroke="#E5C675" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M33 42 H47" stroke="#E5C675" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="40" cy="56" r="3" fill="#C99A2E"/>
+          </svg>
+          <div class="leading-tight">
+            <div class="text-[11px] sm:text-xs font-extrabold text-gold-soft">دانشگاه آزاد اسلامی</div>
+            <div class="text-[10px] sm:text-[11px] text-parchment/90 font-medium">واحد اهواز</div>
+          </div>
+        </div>
+
+        <!-- نشان کانون هنر و دیجیتال -->
+        <div class="bg-crimson/90 text-parchment text-[10px] sm:text-xs font-bold px-2.5 py-1.5 rounded-xl border border-gold/60">
+          شماره ویژه تحلیلی
+        </div>
+      </div>
+
+      <!-- عنوان اصلی مجله -->
+      <div class="my-6 z-10 space-y-4">
+        <div class="flex justify-center">
+          <svg class="w-16 h-16 sm:w-20 sm:h-20 text-gold" viewBox="0 0 100 100" fill="none">
+            <polygon points="50,4 64,22 86,22 86,44 96,58 82,76 74,94 50,86 26,94 18,76 4,58 14,44 14,22 36,22" stroke="currentColor" stroke-width="2" fill="rgba(28,169,166,0.18)"/>
+            <polygon points="50,16 68,32 68,68 50,84 32,68 32,32" stroke="#1CA9A6" stroke-width="2" fill="rgba(201,154,46,0.16)"/>
+            <circle cx="50" cy="50" r="10" fill="#C99A2E"/>
+            <circle cx="50" cy="50" r="4" fill="#102A43"/>
+          </svg>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl font-black text-parchment tracking-tight">
+          مجله الکترونیکی <span class="text-gold-soft">تبیین</span>
+        </h1>
+
+        <div class="iranian-divider max-w-xs sm:max-w-md mx-auto">
+          <span class="iranian-divider-diamond"></span>
+        </div>
+
+        <h2 class="text-base sm:text-2xl font-bold text-turquoise leading-relaxed max-w-xl mx-auto">
+          پرونده ویژه: بررسی حقوقی، اقتصادی و سیاسی تقاضای استیضاح و عدم کفایت سیاسی رئیس‌جمهور
+        </h2>
+
+        <p class="inline-block bg-white/10 border border-gold/40 text-parchment/90 text-xs sm:text-sm rounded-xl px-4 py-2.5 max-w-lg mx-auto leading-relaxed">
+          مستند به بند (۲) اصل ۸۹ قانون اساسی و مواد ۲۲۸ و ۲۲۹ آیین‌نامه داخلی مجلس شورای اسلامی
+        </p>
+      </div>
+
+      <!-- پاصفحه جلد -->
+      <div class="border-t border-gold/40 pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm z-10">
+        <div class="text-gold-soft font-bold">
+          صاحب امتیاز: کانون هنر و دیجیتال
+        </div>
+        <div class="text-parchment font-semibold">
+          مدیرمسئول: سید حسین احمدزاده بزاز
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== صفحه ۲: فهرست مطالب ==================== -->
+    <section class="page-card" data-page="2" data-title="فهرست مطالب هوشمند">
+      <div class="corner-ornament corner-tl"></div>
+      <div class="corner-ornament corner-tr"></div>
+      <div class="corner-ornament corner-bl"></div>
+      <div class="corner-ornament corner-br"></div>
+
+      <div class="flex items-center justify-between border-b-2 border-lapis pb-2 mb-4 gap-2">
+        <span class="text-xs font-bold text-crimson bg-crimson/10 px-2 py-1 rounded shrink-0">راهنمای مطالعه</span>
+        <h2 class="text-lg sm:text-xl font-extrabold text-lapis text-center">فهرست مطالب هوشمند</h2>
+        <span class="text-xs font-bold text-lapis/60 shrink-0">صفحه ۲</span>
+      </div>
+
+      <div class="space-y-4">
+        <div class="bg-lapis text-parchment rounded-xl p-3.5 border-r-4 border-gold text-xs sm:text-sm leading-7">
+          <strong class="text-gold-soft">کانون هنر و دیجیتال دانشگاه آزاد اسلامی واحد اهواز</strong><br/>
+          مدیرمسئول: <span class="text-turquoise font-semibold">سید حسین احمدزاده بزاز</span> | جابه‌جایی صفحات فقط با دکمه‌های «صفحه قبل» و «صفحه بعد» یا کلیک روی عناوین زیر انجام می‌شود.
+        </div>
+
+        <div class="space-y-1.5 text-xs sm:text-sm">
+          <button onclick="goToPage(3)" class="w-full flex items-center justify-between p-2.5 rounded-lg bg-white/80 hover:bg-turquoise/15 border border-gold/30 text-right gap-2">
+            <span class="font-bold text-lapis">سرمقاله: از تذکر و استیضاح وزیر تا طرح عدم کفایت</span>
+            <span class="bg-lapis text-gold-soft text-xs px-2 py-0.5 rounded font-bold shrink-0">۳</span>
+          </button>
+          <button onclick="goToPage(4)" class="w-full flex items-center justify-between p-2.5 rounded-lg bg-white/80 hover:bg-turquoise/15 border border-gold/30 text-right gap-2">
+            <span class="text-ink"><strong class="text-crimson">پرونده ۱ (بند ۱):</strong> اضمحلال ارزش پول ملی و جهش تورمی</span>
+            <span class="bg-lapis text-gold-soft text-xs px-2 py-0.5 rounded font-bold shrink-0">۴</span>
+          </button>
+          <button onclick="goToPage(5)" class="w-full flex items-center justify-between p-2.5 rounded-lg bg-white/80 hover:bg-turquoise/15 border border-gold/30 text-right gap-2">
+            <span class="text-ink"><strong class="text-crimson">پرونده ۱ (بند ۲):</strong> سقوط شاخص‌های کلان اقتصادی و آسیب به تولید</span>
+            <span class="bg-lapis text-gold-soft text-xs px-2 py-0.5 rounded font-bold shrink-0">۵</span>
+          </button>
+          <button onclick="goToPage(6)" class="w-full flex items-center justify-between p-2.5 rounded-lg bg-white/80 hover:bg-turquoise/15 border border-gold/30 text-right gap-2">
+            <span class="text-ink"><strong class="text-crimson">پرونده ۲ (بند ۳):</strong> استنکاف از ابلاغ و اجرای قوانین لازم‌الاجرا</span>
+            <span class="bg-lapis text-gold-soft text-xs px-2 py-0.5 rounded font-bold shrink-0">۶</span>
+          </button>
+          <button onclick="goToPage(7)" class="w-full flex items-center justify-between p-2.5 rounded-lg bg-white/80 hover:bg-turquoise/15 border border-gold/30 text-right gap-2">
+            <span class="text-ink"><strong class="text-crimson">پرونده ۲ (بند ۴):</strong> معطلی احکام تکلیفی تولید مسکن</span>
+            <span class="bg-lapis text-gold-soft text-xs px-2 py-0.5 rounded font-bold shrink-0">۷</span>
+          </button>
+          <button onclick="goToPage(8)" class="w-full flex items-center justify-between p-2.5 rounded-lg bg-white/80 hover:bg-turquoise/15 border border-gold/30 text-right gap-2">
+            <span class="text-ink"><strong class="text-crimson">پرونده ۳ (بند ۵):</strong> تضعیف ساختار بازرگانی و فروش نفت</span>
+            <span class="bg-lapis text-gold-soft text-xs px-2 py-0.5 rounded font-bold shrink-0">۸</span>
+          </button>
+          <button onclick="goToPage(9)" class="w-full flex items-center justify-between p-2.5 rounded-lg bg-white/80 hover:bg-turquoise/15 border border-gold/30 text-right gap-2">
+            <span class="text-ink"><strong class="text-crimson">پرونده ۳ (بند ۶):</strong> قراردادهای فاقد تضامین و تضییع محموله‌های نفتی</span>
+            <span class="bg-lapis text-gold-soft text-xs px-2 py-0.5 rounded font-bold shrink-0">۹</span>
+          </button>
+          <button onclick="goToPage(10)" class="w-full flex items-center justify-between p-2.5 rounded-lg bg-white/80 hover:bg-turquoise/15 border border-gold/30 text-right gap-2">
+            <span class="text-ink"><strong class="text-crimson">پرونده ۳ (بند ۷):</strong> رسوب منابع ارزی نزد تراستی‌ها</span>
+            <span class="bg-lapis text-gold-soft text-xs px-2 py-0.5 rounded font-bold shrink-0">۱۰</span>
+          </button>
+          <button onclick="goToPage(11)" class="w-full flex items-center justify-between p-2.5 rounded-lg bg-white/80 hover:bg-turquoise/15 border border-gold/30 text-right gap-2">
+            <span class="text-ink"><strong class="text-crimson">پرونده ۳ (بند ۸):</strong> انفعال در صادرات نفت در محاصره دریایی</span>
+            <span class="bg-lapis text-gold-soft text-xs px-2 py-0.5 rounded font-bold shrink-0">۱۱</span>
+          </button>
+          <button onclick="goToPage(12)" class="w-full flex items-center justify-between p-2.5 rounded-lg bg-white/80 hover:bg-turquoise/15 border border-gold/30 text-right gap-2">
+            <span class="text-ink"><strong class="text-crimson">پرونده ۴ (بند ۹):</strong> موازی‌کاری در راهبری فضای مجازی</span>
+            <span class="bg-lapis text-gold-soft text-xs px-2 py-0.5 rounded font-bold shrink-0">۱۲</span>
+          </button>
+          <button onclick="goToPage(13)" class="w-full flex items-center justify-between p-2.5 rounded-lg bg-white/80 hover:bg-turquoise/15 border border-gold/30 text-right gap-2">
+            <span class="text-ink"><strong class="text-crimson">پرونده ۴ (بند ۱۰ و ۱۱):</strong> ناترازی انرژی و سرپرستی‌های طولانی‌مدت</span>
+            <span class="bg-lapis text-gold-soft text-xs px-2 py-0.5 rounded font-bold shrink-0">۱۳</span>
+          </button>
+          <button onclick="goToPage(14)" class="w-full flex items-center justify-between p-2.5 rounded-lg bg-white/80 hover:bg-turquoise/15 border border-gold/30 text-right gap-2">
+            <span class="text-ink"><strong class="text-crimson">پرونده ۵ (بند ۱۲ و ۱۳):</strong> اقتدار، شأن بین‌المللی و بازدارندگی سیاسی</span>
+            <span class="bg-lapis text-gold-soft text-xs px-2 py-0.5 rounded font-bold shrink-0">۱۴</span>
+          </button>
+          <button onclick="goToPage(15)" class="w-full flex items-center justify-between p-2.5 rounded-lg bg-white/80 hover:bg-turquoise/15 border border-gold/30 text-right gap-2">
+            <span class="font-bold text-lapis">پشت جلد و جمع‌بندی: شروط توقف استیضاح، مسیر قانونی و شناسنامه</span>
+            <span class="bg-lapis text-gold-soft text-xs px-2 py-0.5 rounded font-bold shrink-0">۱۵</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== صفحه ۳: سرمقاله ==================== -->
+    <section class="page-card" data-page="3" data-title="سرمقاله">
+      <div class="corner-ornament corner-tl"></div>
+      <div class="corner-ornament corner-tr"></div>
+      <div class="corner-ornament corner-bl"></div>
+      <div class="corner-ornament corner-br"></div>
+
+      <div class="flex items-center justify-between border-b-2 border-lapis pb-2 mb-4 gap-2">
+        <span class="text-xs font-bold text-parchment bg-turquoise px-2.5 py-1 rounded shrink-0">سرمقاله</span>
+        <h2 class="text-base sm:text-xl font-extrabold text-lapis text-center">از تذکر و استیضاح وزیر تا طرح عدم کفایت</h2>
+        <span class="text-xs font-bold text-lapis/60 shrink-0">صفحه ۳</span>
+      </div>
+
+      <div class="space-y-4 text-sm sm:text-[15px] leading-8 text-justify">
+        <p class="font-semibold text-lapis bg-gold/15 border-r-4 border-gold p-3 rounded-lg">
+          این ویژه‌نامه به‌صورت مستند، متن نامه تقاضای بررسی استیضاح و عدم کفایت سیاسی رئیس‌جمهور را که با استناد به بند (۲) اصل ۸۹ قانون اساسی و مواد ۲۲۸ و ۲۲۹ آیین‌نامه داخلی مجلس شورای اسلامی تدوین شده، مرور می‌کند.
+        </p>
+        <p>
+          در مقدمه این نامه، نمایندگان امضاکننده تأکید می‌کنند که از ابتدای آغاز به کار دولت، تعامل سازنده و ارائه پیشنهادهای متعدد با امضای بیش از صد نماینده را در دستور کار قرار داده‌اند تا از کاهش مستمر ارزش پول ملی و تشدید تورم جلوگیری شود؛ اما به ادعای نویسندگان نامه، به این هشدارها ترتیب اثر داده نشده است.
+        </p>
+        <p>
+          بر اساس روایت مطرح‌شده در متن نامه، نقطه عطف تغییر رویکرد نمایندگان، استیضاح وزیر پیشین اقتصاد به دلیل عملکرد نامناسب وی و سپس انتصاب همان فرد به ریاست کل بانک مرکزی بوده است. امضاکنندگان معتقدند این تصمیم باعث شد سیاست‌های ارزی مورد انتقاد آن‌ها با شدت بیشتری دنبال شود و از نظارت مستقیم و ابزار استیضاح مجلس نیز دور بماند.
+        </p>
+        <div class="bg-parchment-dark border border-crimson/30 rounded-xl p-4">
+          <h3 class="text-crimson font-bold text-sm mb-2">چرایی طرح عدم کفایت سیاسی به جای استیضاح وزیران:</h3>
+          <p class="text-sm leading-7">
+            نویسندگان نامه استدلال می‌کنند که با گذشت بیش از دو سال و نیم از عمر دولت، مشکل اصلی نه وزیر و نه حتی رئیس کل بانک مرکزی، بلکه مدیریت کلان قوه مجریه در اداره امور کشور است. بنابراین منطق و عقلانیت حکم می‌کند به جای استیضاح وزیران، اصلاح ریشه‌ای مسئله و طرح عدم کفایت سیاسی رئیس‌جمهور در دستور کار مجلس قرار گیرد.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== صفحه ۴: پرونده ۱ - بند ۱ ==================== -->
+    <section class="page-card" data-page="4" data-title="پرونده ۱: بند ۱">
+      <div class="corner-ornament corner-tl"></div>
+      <div class="corner-ornament corner-tr"></div>
+      <div class="corner-ornament corner-bl"></div>
+      <div class="corner-ornament corner-br"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-lapis pb-2 mb-4">
+        <span class="text-xs font-bold text-parchment bg-crimson px-2.5 py-1 rounded">نقض اصول ۱۲۱ و ۱۳۴ و قانون بانک مرکزی ۱۴۰۲</span>
+        <span class="text-xs font-bold text-lapis/60">صفحه ۴</span>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs font-bold text-turquoise mb-1">پرونده ویژه ۱: اضمحلال ارزش پول ملی و بحران معیشت</p>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-lapis leading-snug">بند ۱: کاهش بی‌سابقه ارزش پول ملی و جهش تورمی</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-crimson text-parchment rounded-xl p-4 border-2 border-gold text-center">
+            <div class="text-3xl font-black text-gold-soft">+۳۵۰٪</div>
+            <div class="text-xs sm:text-sm mt-1">رشد نرخ ارز در دو سال و چهار ماه (مطابق متن نامه)</div>
+          </div>
+          <div class="bg-lapis text-parchment rounded-xl p-4 border-2 border-gold text-center">
+            <div class="text-3xl font-black text-gold-soft">۷۴٫۵٪</div>
+            <div class="text-xs sm:text-sm mt-1">نرخ تورم آبان ماه (مطابق متن نامه)</div>
+          </div>
+        </div>
+
+        <div class="space-y-3 text-sm sm:text-[15px] leading-8 text-justify">
+          <p>
+            بر اساس متن بند اول نامه، رهاسازی بازار ارز و پذیرش سیاست‌های ارزی رانت‌زا به پیروی از بازار قاچاق و غیررسمی همراه با انفعال شخص رئیس‌جمهور در اعمال خط‌مشی هماهنگ اقتصادی، به جهش بی‌سابقه نرخ ارز و تحمیل تورم کمرشکن بر اقلام اساسی و معیشت اقشار کم‌درآمد انجامیده است.
+          </p>
+          <div class="bg-white/80 border-r-4 border-turquoise p-3.5 rounded-lg text-sm leading-7">
+            <strong class="text-lapis">مستندات قانونی بند ۱:</strong> اصول ۱۲۱ (سوگند رئیس‌جمهور) و ۱۳۴ (هماهنگی و تنظیم خط‌مشی دولت) قانون اساسی، قانون بانک مرکزی جمهوری اسلامی ایران (مصوب ۱۴۰۲) و اهداف ثبات‌ساز قانون برنامه پنج‌ساله هفتم پیشرفت.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== صفحه ۵: پرونده ۱ - بند ۲ ==================== -->
+    <section class="page-card" data-page="5" data-title="پرونده ۱: بند ۲">
+      <div class="corner-ornament corner-tl"></div>
+      <div class="corner-ornament corner-tr"></div>
+      <div class="corner-ornament corner-bl"></div>
+      <div class="corner-ornament corner-br"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-lapis pb-2 mb-4">
+        <span class="text-xs font-bold text-parchment bg-crimson px-2.5 py-1 rounded">نقض اصول ۱۲۶ و ۱۳۴ قانون اساسی</span>
+        <span class="text-xs font-bold text-lapis/60">صفحه ۵</span>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs font-bold text-turquoise mb-1">پرونده ویژه ۱: اضمحلال ارزش پول ملی و بحران معیشت</p>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-lapis leading-snug">بند ۲: سقوط شاخص‌های کلان اقتصادی و آسیب به تولید</h2>
+        </div>
+
+        <div class="space-y-4 text-sm sm:text-[15px] leading-8 text-justify">
+          <p>
+            در بند دوم، نمایندگان امضاکننده به تعمیق کسری بودجه، منفی شدن رشد اقتصادی و سرمایه‌گذاری، و تضعیف ظرفیت‌های اشتغال و تولید ملی اشاره کرده‌اند.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+            <div class="bg-parchment-dark border border-gold/60 rounded-xl p-3">
+              <div class="text-crimson font-extrabold text-sm mb-1">کسری بودجه</div>
+              <p class="text-xs leading-6">تعمیق شکاف درآمد و هزینه دولت</p>
+            </div>
+            <div class="bg-parchment-dark border border-gold/60 rounded-xl p-3">
+              <div class="text-crimson font-extrabold text-sm mb-1">رشد منفی</div>
+              <p class="text-xs leading-6">افت رشد اقتصادی و سرمایه‌گذاری</p>
+            </div>
+            <div class="bg-parchment-dark border border-gold/60 rounded-xl p-3">
+              <div class="text-crimson font-extrabold text-sm mb-1">آسیب به تولید</div>
+              <p class="text-xs leading-6">تضعیف ظرفیت‌های اشتغال و تولید ملی</p>
+            </div>
+          </div>
+          <div class="bg-lapis/5 border-r-4 border-lapis p-4 rounded-lg text-sm leading-7">
+            <strong>تحلیل حقوقی:</strong> انفعال رئیس‌جمهور در انتظام‌بخشی به تصمیمات دستگاه‌های اقتصادی دولت و فقدان برنامه منسجم مالی، از نگاه امضاکنندگان نقض اصول <strong>۱۲۶</strong> و <strong>۱۳۴</strong> قانون اساسی است.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== صفحه ۶: پرونده ۲ - بند ۳ ==================== -->
+    <section class="page-card" data-page="6" data-title="پرونده ۲: بند ۳">
+      <div class="corner-ornament corner-tl"></div>
+      <div class="corner-ornament corner-tr"></div>
+      <div class="corner-ornament corner-bl"></div>
+      <div class="corner-ornament corner-br"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-lapis pb-2 mb-4">
+        <span class="text-xs font-bold text-parchment bg-crimson px-2.5 py-1 rounded">نقض اصول ۱۲۱ و ۱۲۳ قانون اساسی</span>
+        <span class="text-xs font-bold text-lapis/60">صفحه ۶</span>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs font-bold text-turquoise mb-1">پرونده ویژه ۲: استنکاف از اجرای قوانین مصوب و معطلی ساختارهای تکلیفی</p>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-lapis leading-snug">بند ۳: استنکاف از ابلاغ و اجرای قوانین لازم‌الاجرا</h2>
+        </div>
+
+        <div class="space-y-4 text-sm sm:text-[15px] leading-8 text-justify">
+          <p>
+            در این بند، دولت به نقض صریح تکالیف <strong>اصل ۱۲۳ قانون اساسی</strong> مبنی بر الزام رئیس‌جمهور به امضا و ابلاغ مصوبات قانونی مجلس شورای اسلامی و ایجاد مانع در مسیر اجرای احکام تنظیمی، فرهنگی و اجتماعی مصوب مجلس متهم شده است.
+          </p>
+          <div class="bg-white/85 border-2 border-gold/60 rounded-xl p-4">
+            <h3 class="font-extrabold text-crimson text-base mb-1.5">مصداق محوری: قانون حمایت از خانواده و جوانی جمعیت</h3>
+            <p class="text-sm leading-7">
+              نویسندگان نامه به‌ویژه بر تعلل و استنکاف دولت در اجرای احکام «قانون حمایت از خانواده و جوانی جمعیت» و سایر قوانین مصوب مجلس تأکید کرده‌اند.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== صفحه ۷: پرونده ۲ - بند ۴ ==================== -->
+    <section class="page-card" data-page="7" data-title="پرونده ۲: بند ۴">
+      <div class="corner-ornament corner-tl"></div>
+      <div class="corner-ornament corner-tr"></div>
+      <div class="corner-ornament corner-bl"></div>
+      <div class="corner-ornament corner-br"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-lapis pb-2 mb-4">
+        <span class="text-xs font-bold text-parchment bg-crimson px-2.5 py-1 rounded">نقض اصل ۳۱، بند ۱ اصل ۴۳ و اصل ۱۳۴</span>
+        <span class="text-xs font-bold text-lapis/60">صفحه ۷</span>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs font-bold text-turquoise mb-1">پرونده ویژه ۲: استنکاف از اجرای قوانین مصوب و معطلی ساختارهای تکلیفی</p>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-lapis leading-snug">بند ۴: معطلی احکام تکلیفی تولید مسکن</h2>
+        </div>
+
+        <div class="space-y-4 text-sm sm:text-[15px] leading-8 text-justify">
+          <p>
+            عدم اهتمام در فعال‌سازی ظرفیت‌های شورای عالی شهرسازی و معماری ایران و شورای عالی مسکن، توقف نظام واگذاری اراضی و سرباز زدن دستگاه‌های اجرایی تابع از اجرای کامل <strong>قانون جهش تولید مسکن</strong> و احکام تکلیفی بخش مسکن در <strong>قانون برنامه هفتم پیشرفت</strong>، محور اصلی بند چهارم است.
+          </p>
+          <div class="bg-parchment-dark border-r-4 border-crimson p-4 rounded-xl text-sm leading-7">
+            <strong>پیامد مطرح‌شده:</strong> این وضعیت فرایند تأمین مسکن محرومان و اقشار ضعیف را با بن‌بست مواجه ساخته و ناقض اصل ۳۱، بند ۱ اصل ۴۳ و اصل ۱۳۴ قانون اساسی است.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== صفحه ۸: پرونده ۳ - بند ۵ ==================== -->
+    <section class="page-card" data-page="8" data-title="پرونده ۳: بند ۵">
+      <div class="corner-ornament corner-tl"></div>
+      <div class="corner-ornament corner-tr"></div>
+      <div class="corner-ornament corner-bl"></div>
+      <div class="corner-ornament corner-br"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-lapis pb-2 mb-4">
+        <span class="text-xs font-bold text-parchment bg-crimson px-2.5 py-1 rounded">نقض اصول ۱۲۶ و ۱۳۴ قانون اساسی</span>
+        <span class="text-xs font-bold text-lapis/60">صفحه ۸</span>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs font-bold text-turquoise mb-1">پرونده ویژه ۳: تضعیف شریان درآمدهای ارزی و سوءمدیریت حوزه نفت</p>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-lapis leading-snug">بند ۵: تضعیف ساختار بازرگانی و فروش نفت با انتصابات غیرتخصصی</h2>
+        </div>
+
+        <div class="space-y-4 text-sm sm:text-[15px] leading-8 text-justify">
+          <p>
+            بر اساس متن نامه، به‌کارگیری افراد فاقد اهلیت و تخصص لازم در ارکان حساس بازرگانی و فروش نفت، در حساسترین برهه رویارویی اقتصادی کشور با فشارهای خارجی، به تضعیف ساختارهای حرفه‌ای، آشفتگی در مدیریت فروش و اختلال جدی در روند صادرات نفت خام انجامیده است.
+          </p>
+          <div class="bg-white/85 border-r-4 border-lapis p-4 rounded-xl text-sm leading-7">
+            <strong>مستندات قانونی:</strong> نویسندگان نامه این رویکرد را نقض آشکار اصول <strong>۱۲۶</strong> و <strong>۱۳۴</strong> قانون اساسی می‌دانند.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== صفحه ۹: پرونده ۳ - بند ۶ ==================== -->
+    <section class="page-card" data-page="9" data-title="پرونده ۳: بند ۶">
+      <div class="corner-ornament corner-tl"></div>
+      <div class="corner-ornament corner-tr"></div>
+      <div class="corner-ornament corner-bl"></div>
+      <div class="corner-ornament corner-br"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-lapis pb-2 mb-4">
+        <span class="text-xs font-bold text-parchment bg-crimson px-2.5 py-1 rounded">نقض اصول ۵۳ و ۱۳۴ قانون اساسی</span>
+        <span class="text-xs font-bold text-lapis/60">صفحه ۹</span>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs font-bold text-turquoise mb-1">پرونده ویژه ۳: تضعیف شریان درآمدهای ارزی و سوءمدیریت حوزه نفت</p>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-lapis leading-snug">بند ۶: انعقاد قراردادهای فاقد تضامین کافی و تضییع محموله‌های نفتی</h2>
+        </div>
+
+        <div class="space-y-4 text-sm sm:text-[15px] leading-8 text-justify">
+          <p>
+            نویسندگان نامه تسامح غیرقابل توجیه در انعقاد قراردادهای فروش و انتقال نفت را عاملی می‌دانند که زمینه دست‌اندازی واسطه‌ها بر محموله‌های راهبردی کشور و عدم بازگشت و وصول میلیاردها دلار از عواید ارزی به خزانه و چرخه تجاری کشور را فراهم آورده است.
+          </p>
+          <div class="bg-white/85 border-r-4 border-crimson p-4 rounded-xl text-sm leading-7">
+            <strong>یادآوری اصل ۵۳ قانون اساسی:</strong> کلیه دریافت‌های دولت در حساب‌های خزانه‌داری کل متمرکز می‌شود و عدم بازگشت عواید نفتی به خزانه، نقض این اصل و اصل ۱۳۴ است.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== صفحه ۱۰: پرونده ۳ - بند ۷ ==================== -->
+    <section class="page-card" data-page="10" data-title="پرونده ۳: بند ۷">
+      <div class="corner-ornament corner-tl"></div>
+      <div class="corner-ornament corner-tr"></div>
+      <div class="corner-ornament corner-bl"></div>
+      <div class="corner-ornament corner-br"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-lapis pb-2 mb-4">
+        <span class="text-xs font-bold text-parchment bg-crimson px-2.5 py-1 rounded">نقض اصول ۵۳ و ۱۳۴ قانون اساسی</span>
+        <span class="text-xs font-bold text-lapis/60">صفحه ۱۰</span>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs font-bold text-turquoise mb-1">پرونده ویژه ۳: تضعیف شریان درآمدهای ارزی و سوءمدیریت حوزه نفت</p>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-lapis leading-snug">بند ۷: رسوب منابع ارزی نزد تراستی‌ها و تحریک جهش ارزی</h2>
+        </div>
+
+        <div class="space-y-4 text-sm sm:text-[15px] leading-8 text-justify">
+          <p>
+            فقدان انضباط و نظارت کارآمد بر شبکه تراستی‌ها و حبس درآمدهای ارزی کشور در خارج از مرزها، دسترسی بانک مرکزی به منابع را مسدود کرده و کشور را با یک <strong>«مضیقه ساختگی ارزی»</strong> روبه‌رو ساخته است.
+          </p>
+          <div class="bg-parchment-dark border-r-4 border-gold p-4 rounded-xl text-sm leading-7">
+            در متن نامه تصریح شده که این مضیقه ساختگی ارزی به‌عنوان یک دستاویز، یکی از عوامل مهم جهش شدید نرخ ارز، تورم سرسام‌آور و آسیب سنگین به سرمایه اجتماعی کشور بوده است (نقض اصول ۵۳ و ۱۳۴ قانون اساسی).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== صفحه ۱۱: پرونده ۳ - بند ۸ ==================== -->
+    <section class="page-card" data-page="11" data-title="پرونده ۳: بند ۸">
+      <div class="corner-ornament corner-tl"></div>
+      <div class="corner-ornament corner-tr"></div>
+      <div class="corner-ornament corner-bl"></div>
+      <div class="corner-ornament corner-br"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-lapis pb-2 mb-4">
+        <span class="text-xs font-bold text-parchment bg-crimson px-2.5 py-1 rounded">نقض اصول ۱۲۶، ۱۳۴ و ۱۵۲</span>
+        <span class="text-xs font-bold text-lapis/60">صفحه ۱۱</span>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs font-bold text-turquoise mb-1">پرونده ویژه ۳: تضعیف شریان درآمدهای ارزی و سوءمدیریت حوزه نفت</p>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-lapis leading-snug">بند ۸: انفعال در صادرات نفت در شرایط محاصره دریایی</h2>
+        </div>
+
+        <div class="space-y-4 text-sm sm:text-[15px] leading-8 text-justify">
+          <p>
+            در این بند به افت شدید صادرات نفت خام در دوران بحران و احتمال وقوع جنگ پس از <strong>«جنگ ۱۲ روزه»</strong> اشاره شده که خطر احیای محاصره دریایی را دوچندان کرده است.
+          </p>
+          <div class="bg-white/85 border-r-4 border-turquoise p-4 rounded-xl text-sm leading-7">
+            به ادعای امضاکنندگان، همین انفعال در دوره پس از آتش‌بس (پس از <strong>«توافق اسلام‌آباد»</strong> و رفع موقت محدودیت‌ها) نیز ادامه یافت و با وجود پیش‌بینی‌پذیری نقض عهد دشمن و بازگشت محاصره، دستگاه‌های اجرایی از به‌کارگیری تمهیدات پیشگیرانه برای شکستن بن‌بست‌های صادراتی امتناع کردند (نقض اصول ۱۲۶، ۱۳۴ و ۱۵۲).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== صفحه ۱۲: پرونده ۴ - بند ۹ ==================== -->
+    <section class="page-card" data-page="12" data-title="پرونده ۴: بند ۹">
+      <div class="corner-ornament corner-tl"></div>
+      <div class="corner-ornament corner-tr"></div>
+      <div class="corner-ornament corner-bl"></div>
+      <div class="corner-ornament corner-br"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-lapis pb-2 mb-4">
+        <span class="text-xs font-bold text-parchment bg-crimson px-2.5 py-1 rounded">نقض اصول ۵۷ و ۱۳۴ قانون اساسی</span>
+        <span class="text-xs font-bold text-lapis/60">صفحه ۱۲</span>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs font-bold text-turquoise mb-1">پرونده ویژه ۴: تصمیمات فراقانونی و ناترازی‌های حیاتی</p>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-lapis leading-snug">بند ۹: موازی‌کاری غیرقانونی در راهبری فضای مجازی</h2>
+        </div>
+
+        <div class="space-y-4 text-sm sm:text-[15px] leading-8 text-justify">
+          <p>
+            خروج آشکار قوه مجریه از حدود صلاحیت‌های قانونی خود، به‌ویژه از طریق تأسیس ساختار موازی خارج از چارچوب‌های قانونی در حوزه <strong>راهبری فضای مجازی</strong>، محور اصلی بند نهم است.
+          </p>
+          <div class="bg-lapis text-parchment rounded-xl p-4 border-r-4 border-gold text-sm leading-7">
+            <ul class="list-disc pr-5 space-y-1.5">
+              <li>مغایرت با احکام و سیاست‌های کلی ابلاغی رهبر معظم انقلاب اسلامی.</li>
+              <li>تداخل در اختیارات نهاد اصلی سیاست‌گذار کشور و نقض اصل تفکیک صلاحیت‌ها (اصل ۵۷).</li>
+              <li>ورود نظارتی و ممانعت مراجع ذی‌صلاح از جمله <strong>دیوان عدالت اداری</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== صفحه ۱۳: پرونده ۴ - بندهای ۱۰ و ۱۱ ==================== -->
+    <section class="page-card" data-page="13" data-title="پرونده ۴: بندهای ۱۰ و ۱۱">
+      <div class="corner-ornament corner-tl"></div>
+      <div class="corner-ornament corner-tr"></div>
+      <div class="corner-ornament corner-bl"></div>
+      <div class="corner-ornament corner-br"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-lapis pb-2 mb-4">
+        <span class="text-xs font-bold text-parchment bg-crimson px-2.5 py-1 rounded">نقض اصول ۱۲۶، ۱۳۴ و ۱۳۵</span>
+        <span class="text-xs font-bold text-lapis/60">صفحه ۱۳</span>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs font-bold text-turquoise mb-1">پرونده ویژه ۴: تصمیمات فراقانونی و ناترازی‌های حیاتی</p>
+          <h2 class="text-lg sm:text-xl font-extrabold text-lapis leading-snug">بندهای ۱۰ و ۱۱: ناترازی انرژی و سرپرستی‌های طولانی‌مدت</h2>
+        </div>
+
+        <div class="bg-white/85 border-r-4 border-crimson rounded-xl p-4 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <h3 class="font-extrabold text-crimson text-sm sm:text-base">بند ۱۰: سوءتدبیر در مدیریت ناترازی انرژی</h3>
+            <span class="text-[11px] bg-crimson text-parchment px-2 py-0.5 rounded">اصول ۱۲۶ و ۱۳۴</span>
+          </div>
+          <p class="text-sm leading-7 text-justify">
+            ناتوانی در فرماندهی و هماهنگی کلان میان‌دستگاهی برای رفع ناترازی‌های حاد <strong>گاز، برق و بنزین</strong> همراه با اعلام سیاست‌های متناقض، که به تحمیل خاموشی‌های گسترده بر صنایع پیشران، تعطیلی چرخه‌های صنعتی و خسارت بر امنیت انرژی و رفاه عمومی منجر شده است.
+          </p>
+        </div>
+
+        <div class="bg-white/85 border-r-4 border-lapis rounded-xl p-4 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <h3 class="font-extrabold text-lapis text-sm sm:text-base">بند ۱۱: تزلزل ساختاری و سرپرستی‌های طولانی‌مدت</h3>
+            <span class="text-[11px] bg-lapis text-gold-soft px-2 py-0.5 rounded">اصل ۱۳۵</span>
+          </div>
+          <p class="text-sm leading-7 text-justify">
+            تأخیرهای بلاوجه، بلاتکلیفی مدیریتی و سرپرستی‌های طولانی‌مدت فراتر از مهلت‌های مصرح قانونی موضوع <strong>اصل ۱۳۵ قانون اساسی</strong> به جای معرفی به‌موقع وزیران به مجلس، که سازوکارهای تصمیم‌گیری راهبردی کشور را دچار وقفه و ناکارآمدی ساخته است.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== صفحه ۱۴: پرونده ۵ - بندهای ۱۲ و ۱۳ ==================== -->
+    <section class="page-card" data-page="14" data-title="پرونده ۵: بندهای ۱۲ و ۱۳">
+      <div class="corner-ornament corner-tl"></div>
+      <div class="corner-ornament corner-tr"></div>
+      <div class="corner-ornament corner-bl"></div>
+      <div class="corner-ornament corner-br"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-lapis pb-2 mb-4">
+        <span class="text-xs font-bold text-parchment bg-crimson px-2.5 py-1 rounded">نقض اصول ۳، ۱۵۲ و ۱۷۶</span>
+        <span class="text-xs font-bold text-lapis/60">صفحه ۱۴</span>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs font-bold text-turquoise mb-1">پرونده ویژه ۵: تضعیف اقتدار، شأن بین‌المللی و بازدارندگی سیاسی</p>
+          <h2 class="text-lg sm:text-xl font-extrabold text-lapis leading-snug">بندهای ۱۲ و ۱۳: ادبیات تریبون‌های عمومی و حقوق راهبردی ملت</h2>
+        </div>
+
+        <div class="bg-white/85 border-r-4 border-crimson rounded-xl p-4 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <h3 class="font-extrabold text-crimson text-sm sm:text-base">بند ۱۲: انتقال پیام‌های مکرر انفعال در تریبون‌های عمومی</h3>
+            <span class="text-[11px] bg-crimson text-parchment px-2 py-0.5 rounded">بند ۵ و ۱۶ اصل ۳ و اصل ۱۵۲</span>
+          </div>
+          <p class="text-sm leading-7 text-justify">
+            به‌کارگیری ادبیات ناامیدکننده، ابراز ناتوانی علنی در حل مسائل و اتخاذ مواضع انفعالی در تریبون‌های عمومی؛ رویکردی که از منظر نویسندگان زمینه‌ساز گستاخی طرف‌های متخاصم خارجی و تشدید فشارهای سیاسی و اقتصادی علیه ملت ایران شده است.
+          </p>
+        </div>
+
+        <div class="bg-white/85 border-r-4 border-lapis rounded-xl p-4 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <h3 class="font-extrabold text-lapis text-sm sm:text-base">بند ۱۳: انفعال در صیانت از حقوق راهبردی ملت</h3>
+            <span class="text-[11px] bg-lapis text-gold-soft px-2 py-0.5 rounded">اصول ۱۵۲ و ۱۷۶</span>
+          </div>
+          <p class="text-sm leading-7 text-justify">
+            عدول از شروط و الزامات مصرح نظام در توافقات و تحولات بین‌المللی، عدم هماهنگی لازم با مصوبات مراجع عالی امنیت ملی (موضوع <strong>اصل ۱۷۶ قانون اساسی</strong>) و انفعال مشهود در برابر نقض عهد طرف‌های غربی در تعهدات خارجی.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== صفحه ۱۵: پشت جلد و جمع‌بندی ==================== -->
+    <section class="page-card cover-page justify-between" data-page="15" data-title="پشت جلد و جمع‌بندی">
+      <div class="corner-ornament corner-tl"></div>
+      <div class="corner-ornament corner-tr"></div>
+      <div class="corner-ornament corner-bl"></div>
+      <div class="corner-ornament corner-br"></div>
+
+      <div class="space-y-4 z-10">
+        <div class="flex items-center justify-between border-b border-gold/40 pb-2">
+          <span class="text-xs font-bold text-gold-soft">جمع‌بندی و شناسنامه</span>
+          <span class="text-xs text-parchment/75">صفحه ۱۵ از ۱۵</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-right">
+          <!-- شروط توقف استیضاح -->
+          <div class="bg-white/10 border border-turquoise/70 rounded-xl p-3.5 text-xs sm:text-sm leading-6">
+            <h3 class="font-extrabold text-turquoise mb-2">شروط توقف فرایند استیضاح:</h3>
+            <ul class="list-disc pr-4 space-y-1 text-parchment/95">
+              <li>توقف کاهش عمدی ارزش رسمی پول ملی</li>
+              <li>اجرای قانون مبارزه با قاچاق کالا و ارز</li>
+              <li>اجرای قانون مبارزه با پولشویی</li>
+              <li>برقراری حاکمیت ریال و حکمرانی ارزی</li>
+              <li>اجرای سیستم کدینگ کالا</li>
+            </ul>
+          </div>
+
+          <!-- مسیر قانونی -->
+          <div class="bg-white/10 border border-gold/70 rounded-xl p-3.5 text-xs sm:text-sm leading-6">
+            <h3 class="font-extrabold text-gold-soft mb-2">مسیر قانونی (بند ۲ اصل ۸۹):</h3>
+            <ol class="list-decimal pr-4 space-y-1 text-parchment/95">
+              <li>قرائت نامه در صحن علنی مجلس</li>
+              <li>حضور رئیس‌جمهور و استماع توضیحات</li>
+              <li>رأی‌گیری عدم کفایت سیاسی</li>
+              <li>تصویب دوسوم کل نمایندگان مجلس</li>
+              <li>اجرای بند ۱۰ اصل ۱۱۰ قانون اساسی</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- شناسنامه مجله همراه با آرم دانشگاه آزاد اسلامی واحد اهواز -->
+      <div class="z-10 border-t border-gold/40 pt-4 mt-4 flex flex-col items-center text-center gap-2.5">
+        <div class="flex items-center gap-3 bg-white/10 border border-gold/50 rounded-2xl px-4 py-2.5">
+          <svg class="w-11 h-11 shrink-0" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="آرم دانشگاه آزاد اسلامی واحد اهواز">
+            <rect x="6" y="6" width="68" height="68" rx="14" fill="#102A43" stroke="#C99A2E" stroke-width="3"/>
+            <path d="M40 16 L60 30 L60 56 L40 66 L20 56 L20 30 Z" fill="rgba(28,169,166,0.22)" stroke="#1CA9A6" stroke-width="2"/>
+            <path d="M28 50 L40 24 L52 50" stroke="#E5C675" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M33 42 H47" stroke="#E5C675" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="40" cy="56" r="3" fill="#C99A2E"/>
+          </svg>
+          <div class="text-right leading-relaxed">
+            <div class="text-sm font-black text-parchment">کانون هنر و دیجیتال</div>
+            <div class="text-xs text-turquoise font-semibold">دانشگاه آزاد اسلامی، واحد اهواز</div>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-gold-soft font-bold">
+          مدیرمسئول: سید حسین احمدزاده بزاز
+        </p>
+
+        <button onclick="goToPage(1)" class="nav-btn bg-gold text-lapis-deep font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow mt-1">
+          بازگشت به صفحه نخست (روی جلد)
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- نوار کنترل ثابت پایین (تنها راه جابه‌جایی به همراه فهرست مطالب) -->
+  <footer class="w-full bg-lapis/95 border-t border-gold/50 py-3 px-3 sm:px-4 fixed bottom-0 left-0 right-0 z-30 shadow-2xl">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+      <button id="prevBtn" class="nav-btn flex items-center gap-1 bg-turquoise text-lapis-deep font-bold text-xs sm:text-sm px-3.5 sm:px-5 py-2 rounded-xl shadow shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+        </svg>
+        <span>صفحه قبل</span>
+      </button>
+
+      <div class="flex-1 flex flex-col items-center gap-1 px-1">
+        <span id="bottomPageText" class="text-[11px] sm:text-xs font-bold text-gold-soft whitespace-nowrap">صفحه ۱ از ۱۵</span>
+        <div class="w-full max-w-[160px] h-1.5 bg-white/15 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-l from-turquoise to-gold rounded-full transition-all duration-300" style="width: 6.67%;"></div>
+        </div>
+      </div>
+
+      <button id="nextBtn" class="nav-btn flex items-center gap-1 bg-gold text-lapis-deep font-bold text-xs sm:text-sm px-3.5 sm:px-5 py-2 rounded-xl shadow shrink-0">
+        <span>صفحه بعد</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- اسکریپت کنترل فلیپ‌بوک (بدون هیچ‌گونه سوایپ یا ورق خوردن خودکار) -->
+  <script>
+    const pages = Array.from(document.querySelectorAll('.page-card'));
+    const totalPages = pages.length;
+    let currentPage = 1;
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const topPageIndicator = document.getElementById('topPageIndicator');
+    const bottomPageText = document.getElementById('bottomPageText');
+    const progressBar = document.getElementById('progressBar');
+    const tocList = document.getElementById('tocList');
+    const tocDrawer = document.getElementById('tocDrawer');
+    const tocBackdrop = document.getElementById('tocBackdrop');
+    const tocToggleBtn = document.getElementById('tocToggleBtn');
+    const tocCloseBtn = document.getElementById('tocCloseBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    function toPersianDigits(num) {
+      return String(num).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
+    function buildTOC() {
+      tocList.innerHTML = '';
+      pages.forEach((page, index) => {
+        const pNum = index + 1;
+        const title = page.getAttribute('data-title') || `صفحه ${toPersianDigits(pNum)}`;
+        const btn = document.createElement('button');
+        btn.className = `w-full flex items-center justify-between px-3 py-2 rounded-lg text-right transition ${
+          pNum === currentPage
+            ? 'bg-turquoise text-lapis-deep font-bold'
+            : 'text-parchment/90 hover:bg-white/10'
+        }`;
+        btn.innerHTML = `
+          <span class="truncate">${title}</span>
+          <span class="text-xs px-2 py-0.5 rounded shrink-0 ${pNum === currentPage ? 'bg-lapis text-gold-soft' : 'bg-white/10 text-gold-soft'}">${toPersianDigits(pNum)}</span>
+        `;
+        btn.addEventListener('click', () => {
+          goToPage(pNum);
+          closeTOC();
+        });
+        tocList.appendChild(btn);
+      });
+    }
+
+    function goToPage(targetPage) {
+      if (targetPage < 1 || targetPage > totalPages || targetPage === currentPage) return;
+      const goingBack = targetPage < currentPage;
+
+      pages.forEach(p => {
+        p.classList.remove('active', 'enter-prev');
+      });
+
+      currentPage = targetPage;
+      const activeEl = pages[currentPage - 1];
+      activeEl.classList.add('active');
+      if (goingBack) {
+        activeEl.classList.add('enter-prev');
+      }
+
+      // بازگشت به بالای صفحه جدید
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      updateUI();
+    }
+
+    function updateUI() {
+      const text = `صفحه ${toPersianDigits(currentPage)} از ${toPersianDigits(totalPages)}`;
+      topPageIndicator.textContent = text;
+      bottomPageText.textContent = text;
+      progressBar.style.width = `${(currentPage / totalPages) * 100}%`;
+
+      prevBtn.disabled = currentPage === 1;
+      nextBtn.disabled = currentPage === totalPages;
+
+      buildTOC();
+    }
+
+    function openTOC() {
+      tocDrawer.classList.remove('closed');
+      tocDrawer.classList.add('open');
+      tocBackdrop.classList.remove('hidden');
+    }
+
+    function closeTOC() {
+      tocDrawer.classList.remove('open');
+      tocDrawer.classList.add('closed');
+      tocBackdrop.classList.add('hidden');
+    }
+
+    tocToggleBtn.addEventListener('click', openTOC);
+    tocCloseBtn.addEventListener('click', closeTOC);
+    tocBackdrop.addEventListener('click', closeTOC);
+
+    // تنها رویدادهای تغییر صفحه: دکمه‌های «صفحه قبل» و «صفحه بعد»
+    prevBtn.addEventListener('click', () => goToPage(currentPage - 1));
+    nextBtn.addEventListener('click', () => goToPage(currentPage + 1));
+
+    // حالت تمام‌صفحه
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
