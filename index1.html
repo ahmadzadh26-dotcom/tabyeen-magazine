@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ختم قرآن دسته‌جمعی | آیه به آیه (آنلاین)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Vazirmatn (Persian UI) & Amiri (Quranic Arabic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                        quran: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            900: '#022c22',
+                            950: '#011c16',
+                        },
+                        gold: {
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#d4af37',
+                            600: '#b48a1e',
+                        },
+                        cream: {
+                            50: '#fdfbf7',
+                            100: '#f8f4ea',
+                            200: '#efe7d6',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .bg-pattern {
+            background-image: radial-gradient(rgba(212, 175, 55, 0.08) 1px, transparent 1px),
+                              radial-gradient(rgba(6, 78, 59, 0.05) 1px, transparent 1px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+        }
+        .dark .bg-pattern {
+            background-image: radial-gradient(rgba(212, 175, 55, 0.09) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(212, 175, 55, 0.7);
+        }
+
+        .quran-text {
+            line-height: 2.35;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+    </style>
+</head>
+<body class="bg-cream-50 text-slate-800 dark:bg-emerald-950 dark:text-cream-100 bg-pattern min-h-screen flex flex-col transition-colors duration-300 selection:bg-gold-500/30">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-cream-50/90 dark:bg-emerald-950/90 border-b border-gold-500/20">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-800 to-emerald-900 dark:from-gold-500 dark:to-gold-600 flex items-center justify-center text-gold-400 dark:text-emerald-950 shadow-md shrink-0">
+                    <i class="fa-solid fa-book-quran text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm sm:text-lg text-emerald-900 dark:text-gold-300 leading-tight">طرح ختم قرآن دسته‌جمعی</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 dark:text-emerald-200/70">آیه به آیه با ترجمه آیت‌الله مکارم شیرازی</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Connection Status Badge -->
+                <div id="connBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/50">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    <span>حالت دمو (آفلاین)</span>
+                </div>
+
+                <!-- Reset Button -->
+                <button onclick="openResetModal()" title="بازنشانی ختم" class="w-9 h-9 rounded-lg border border-slate-200 dark:border-emerald-800 hover:border-red-400 hover:text-red-500 dark:hover:text-red-400 flex items-center justify-center text-slate-600 dark:text-emerald-200/80 transition">
+                    <i class="fa-solid fa-rotate-right text-sm"></i>
+                </button>
+                <!-- Dark Mode Toggle -->
+                <button onclick="toggleDarkMode()" title="تغییر حالت شب/روز" class="w-9 h-9 rounded-lg border border-slate-200 dark:border-emerald-800 hover:border-gold-500 flex items-center justify-center text-slate-600 dark:text-gold-300 transition">
+                    <i class="fa-solid fa-moon dark:hidden text-sm"></i>
+                    <i class="fa-solid fa-sun hidden dark:inline text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+        <!-- Live Progress Dashboard -->
+        <section class="bg-white dark:bg-emerald-900/60 border border-gold-500/25 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div class="flex items-center gap-2.5">
+                    <span class="relative flex h-3 w-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                    </span>
+                    <h2 class="font-bold text-sm sm:text-base text-emerald-900 dark:text-cream-100">وضعیت زنده ختم شماره <span id="khatmNumber" class="text-gold-600 dark:text-gold-400">۱</span></h2>
+                </div>
+                <div class="text-[11px] sm:text-xs font-medium px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-800/80 text-emerald-800 dark:text-gold-300 border border-emerald-200/60 dark:border-gold-500/20">
+                    کل آیات قرآن: ۶,۲۳۶ آیه
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-5">
+                <div class="bg-cream-50 dark:bg-emerald-950/50 rounded-xl p-3.5 border border-gold-500/15 text-center">
+                    <div class="text-xs text-slate-500 dark:text-emerald-200/70 mb-1">آیه تخصیص‌یافته بعدی</div>
+                    <div class="font-extrabold text-xl sm:text-2xl text-emerald-800 dark:text-gold-400" id="statNextAyah">۱</div>
+                </div>
+                <div class="bg-cream-50 dark:bg-emerald-950/50 rounded-xl p-3.5 border border-gold-500/15 text-center">
+                    <div class="text-xs text-slate-500 dark:text-emerald-200/70 mb-1">آیات قرائت‌شده</div>
+                    <div class="font-extrabold text-xl sm:text-2xl text-emerald-700 dark:text-emerald-300" id="statCompletedAyahs">۰</div>
+                </div>
+                <div class="col-span-2 sm:col-span-1 bg-cream-50 dark:bg-emerald-950/50 rounded-xl p-3.5 border border-gold-500/15 text-center">
+                    <div class="text-xs text-slate-500 dark:text-emerald-200/70 mb-1">درصد پیشرفت ختم</div>
+                    <div class="font-extrabold text-xl sm:text-2xl text-gold-600 dark:text-gold-400" id="statPercent">۰.۰۰٪</div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="space-y-2">
+                <div class="w-full h-3.5 bg-cream-200 dark:bg-emerald-950 rounded-full overflow-hidden p-0.5 border border-gold-500/20">
+                    <div id="progressBar" class="h-full rounded-full bg-gradient-to-l from-gold-500 via-gold-400 to-emerald-600 transition-all duration-700 ease-out" style="width: 0.3%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-500 dark:text-emerald-200/60">
+                    <span>آغاز ختم (سوره الفاتحه)</span>
+                    <span id="remainingText">۶,۲۳۶ آیه باقی‌مانده</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Welcome / Entry Card -->
+        <section id="welcomeSection" class="bg-gradient-to-br from-emerald-900 to-emerald-850 dark:from-emerald-900 dark:to-emerald-950 text-cream-50 rounded-2xl p-6 sm:p-10 text-center shadow-lg border border-gold-500/30 relative overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gold-500/10 blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-12 -left-12 w-40 h-40 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none"></div>
+            
+            <div class="relative z-10 max-w-xl mx-auto space-y-5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/15 border border-gold-400/30 text-gold-300 text-xs font-medium">
+                    <i class="fa-solid fa-sparkles"></i>
+                    <span>هر نفر، یک آیه یکتا از کلام‌الله مجید</span>
+                </div>
+                
+                <h2 class="font-bold text-2xl sm:text-3xl leading-snug">
+                    در ثواب ختم دسته‌جمعی قرآن شریک شوید
+                </h2>
+                
+                <p class="text-sm sm:text-base text-emerald-100/85 leading-relaxed">
+                    با ورود هر شرکت‌کننده، آیه بعدی قرآن به صورت <strong>یکتا و غیرتکراری</strong> به او اختصاص می‌یابد. هم‌اکنون نوبت قرائت 
+                    <span class="font-bold text-gold-300" id="welcomeNextTurn">آیه ۱ (سوره الفاتحه)</span> است.
+                </p>
+
+                <!-- Optional Name Input -->
+                <div class="max-w-xs mx-auto pt-1">
+                    <input id="participantNameInput" type="text" maxlength="30" placeholder="نام شما (اختیاری - مثلا: علی یا ناشناس)" class="w-full px-4 py-2.5 rounded-xl bg-emerald-950/60 border border-gold-400/30 text-cream-50 placeholder-emerald-200/50 text-sm text-center focus:outline-none focus:border-gold-400 transition">
+                </div>
+
+                <div class="pt-1">
+                    <button id="btnEnterKhatm" onclick="claimNextAyah()" class="group inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-gradient-to-l from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 text-emerald-950 font-bold text-base sm:text-lg shadow-lg shadow-gold-500/20 hover:shadow-xl hover:shadow-gold-500/30 transition-all duration-200 active:scale-[0.98]">
+                        <i class="fa-solid fa-book-open-reader text-lg group-hover:scale-110 transition-transform"></i>
+                        <span>ورود به ختم و دریافت آیه من</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Assigned Ayah Reading Card -->
+        <section id="ayahSection" class="hidden animate-fade-in-up">
+            <div class="bg-white dark:bg-emerald-900/70 border-2 border-gold-500/40 rounded-2xl overflow-hidden shadow-lg">
+                <!-- Card Header -->
+                <div class="bg-gradient-to-l from-emerald-900 to-emerald-850 text-cream-50 px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-gold-500/30">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-full bg-gold-500/20 border border-gold-400/50 text-gold-300 flex items-center justify-center font-bold text-sm" id="participantBadge">#۱</span>
+                        <div>
+                            <div class="text-xs text-emerald-200/80" id="participantLabel">سهم شرکت‌کننده شماره ۱</div>
+                            <h3 class="font-bold text-base sm:text-lg text-gold-300" id="surahTitle">سوره الفاتحه • آیه ۱</h3>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs">
+                        <span class="px-2.5 py-1 rounded-md bg-emerald-950/60 text-emerald-100 border border-emerald-700/60" id="ayahGlobalBadge">آیه ۱ از ۶,۲۳۶</span>
+                        <span class="px-2.5 py-1 rounded-md bg-emerald-950/60 text-gold-300 border border-gold-500/30" id="revelationPlace">مکی</span>
+                    </div>
+                </div>
+
+                <!-- Ayah Body -->
+                <div class="p-6 sm:p-10 text-center space-y-6 bg-cream-50/40 dark:bg-emerald-950/30">
+                    <div class="py-4 px-2 sm:px-6 border-b border-gold-500/15">
+                        <p id="ayahArabic" class="font-quran quran-text text-3xl sm:text-4xl md:text-[2.6rem] text-emerald-950 dark:text-cream-50 font-normal" dir="rtl">
+                            بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
+                        </p>
+                    </div>
+
+                    <div class="max-w-2xl mx-auto space-y-2">
+                        <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-gold-600 dark:text-gold-400">
+                            <i class="fa-solid fa-quote-right"></i>
+                            <span>ترجمه آیت‌الله مکارم شیرازی</span>
+                        </div>
+                        <p id="ayahTranslation" class="text-base sm:text-lg text-slate-700 dark:text-cream-100/90 leading-loose font-medium">
+                            به نام خداوند بخشنده بخشایشگر
+                        </p>
+                    </div>
+
+                    <div id="completedBanner" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-100 dark:bg-emerald-800/60 text-emerald-800 dark:text-emerald-200 text-sm font-semibold border border-emerald-300 dark:border-emerald-700">
+                        <i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400"></i>
+                        <span>قرائت شما با موفقیت ثبت شد. اجرکم عندالله!</span>
+                    </div>
+                </div>
+
+                <!-- Card Footer Actions -->
+                <div class="px-5 py-4 bg-white dark:bg-emerald-900/90 border-t border-gold-500/20 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button id="btnMarkRead" onclick="markAyahAsRead()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-gold-500 dark:hover:bg-gold-400 text-white dark:text-emerald-950 font-bold text-sm shadow-sm transition active:scale-[0.98]">
+                            <i class="fa-solid fa-check"></i>
+                            <span>خواندم و ثبت کن</span>
+                        </button>
+
+                        <button id="btnNextAyah" onclick="claimNextAyah()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-cream-100 hover:bg-cream-200 dark:bg-emerald-800 dark:hover:bg-emerald-700 text-emerald-900 dark:text-cream-100 font-semibold text-sm border border-gold-500/30 transition active:scale-[0.98]">
+                            <span>دریافت آیه بعدی</span>
+                            <i class="fa-solid fa-arrow-left text-xs"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-center sm:justify-end gap-2">
+                        <button onclick="copyAyah()" title="کپی متن آیه و ترجمه" class="px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-emerald-700 hover:border-gold-500 text-slate-600 dark:text-emerald-200 text-sm inline-flex items-center gap-1.5 transition">
+                            <i class="fa-regular fa-copy"></i>
+                            <span class="sm:hidden">کپی</span>
+                        </button>
+                        <button onclick="shareAyah()" title="اشتراک‌گذاری آیه" class="px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-emerald-700 hover:border-gold-500 text-slate-600 dark:text-emerald-200 text-sm inline-flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-share-nodes"></i>
+                            <span class="sm:hidden">اشتراک</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Real-time Participants Feed -->
+        <section class="bg-white dark:bg-emerald-900/60 border border-gold-500/20 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-users text-gold-600 dark:text-gold-400"></i>
+                    <h3 class="font-bold text-sm sm:text-base text-emerald-900 dark:text-cream-100">گزارش لحظه‌ای مشارکت‌کنندگان</h3>
+                </div>
+                <span class="text-[11px] text-slate-400 dark:text-emerald-200/50" id="feedCount">۰ مشارکت ثبت شده</span>
+            </div>
+
+            <div id="participantsFeed" class="space-y-2.5 max-h-72 overflow-y-auto pl-1">
+                <div class="text-center py-6 text-slate-400 dark:text-emerald-200/50 text-sm">
+                    هنوز آیه‌ای ثبت نشده است. اولین نفر باشید!
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto py-5 text-center text-xs text-slate-500 dark:text-emerald-200/50 border-t border-gold-500/15">
+        <p>طرح ختم قرآن دسته‌جمعی • آماده انتشار روی GitHub Pages</p>
+    </footer>
+
+    <!-- Reset Modal -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-emerald-900 border border-gold-500/30 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4 animate-fade-in-up">
+            <div class="flex items-center gap-3 text-red-600 dark:text-red-400">
+                <div class="w-10 h-10 rounded-full bg-red-100 dark:bg-red-950/60 flex items-center justify-center">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h4 class="font-bold text-base">بازنشانی ختم (تست مجدد)</h4>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-cream-100/80 leading-relaxed">
+                آیا مطمئن هستید که می‌خواهید پیشرفت ختم و لیست مشارکت‌کنندگان را پاک کنید و از <strong>آیه ۱ (سوره الفاتحه)</strong> آغاز نمایید؟
+            </p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-emerald-200 hover:bg-slate-100 dark:hover:bg-emerald-800 transition">انصراف</button>
+                <button onclick="confirmReset()" class="px-4 py-2 rounded-lg text-sm font-bold bg-red-600 hover:bg-red-700 text-white transition">بله، بازنشانی شود</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-xl bg-emerald-900 dark:bg-gold-500 text-cream-50 dark:text-emerald-950 font-semibold text-sm shadow-xl border border-gold-400/30 flex items-center gap-2 transition-all whitespace-nowrap">
+        <i class="fa-solid fa-circle-info"></i>
+        <span id="toastMsg">پیام</span>
+    </div>
+
+    <!-- Firebase SDK (Modular v11) + App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, getDocs,
+            collection, onSnapshot, runTransaction 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /**
+         * ============================================================================
+         * تنظیمات Firebase (برای اتصال آنلاین در GitHub Pages این بخش را پر کنید)
+         * اگر این مقادیر خالی بمانند یا به محیط خودکار متصل نباشند، برنامه
+         * بدون هیچ خطایی در «حالت دمو / آفلاین» اجرا می‌شود.
+         * ============================================================================
+         */
+        const MANUAL_FIREBASE_CONFIG = {
+            apiKey: "",
+            authDomain: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        const TOTAL_QURAN_AYAHS = 6236;
+
+        // داده‌های قرآنی (سوره الفاتحه کامل + آیات ۱ تا ۱۵ سوره البقره)
+        const QURAN_DATA = [
+            { globalAyah: 1, surahNo: 1, surahName: "الفاتحه", ayahNo: 1, place: "مکی", arabic: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ", translation: "به نام خداوند بخشنده بخشایشگر" },
+            { globalAyah: 2, surahNo: 1, surahName: "الفاتحه", ayahNo: 2, place: "مکی", arabic: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", translation: "ستایش مخصوص خداوندی است که پروردگار جهانیان است." },
+            { globalAyah: 3, surahNo: 1, surahName: "الفاتحه", ayahNo: 3, place: "مکی", arabic: "الرَّحْمَنِ الرَّحِيمِ", translation: "(خداوندی که بخشنده و بخشایشگر است و رحمت عام و خاصش همگان را فرا گرفته)." },
+            { globalAyah: 4, surahNo: 1, surahName: "الفاتحه", ayahNo: 4, place: "مکی", arabic: "مَالِكِ يَوْمِ الدِّينِ", translation: "خداوندی که مالک روز جزاست." },
+            { globalAyah: 5, surahNo: 1, surahName: "الفاتحه", ayahNo: 5, place: "مکی", arabic: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", translation: "(پروردگارا!) تنها تو را می‌پرستیم؛ و تنها از تو یاری می‌جوییم." },
+            { globalAyah: 6, surahNo: 1, surahName: "الفاتحه", ayahNo: 6, place: "مکی", arabic: "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ", translation: "ما را به راه راست هدایت کن" },
+            { globalAyah: 7, surahNo: 1, surahName: "الفاتحه", ayahNo: 7, place: "مکی", arabic: "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ", translation: "راه کسانی که آنان را مشمول نعمت خود ساختی؛ نه کسانی که بر آنان غضب کرده‌ای؛ و نه گمراهان." },
+
+            { globalAyah: 8, surahNo: 2, surahName: "البقره", ayahNo: 1, place: "مدنی", arabic: "الم", translation: "الم (بزرگ است خداوندی که این کتاب عظیم را از حروف ساده الفبا به وجود آورده)." },
+            { globalAyah: 9, surahNo: 2, surahName: "البقره", ayahNo: 2, place: "مدنی", arabic: "ذَلِكَ الْكِتَابُ لَا رَيْبَ فِيهِ هُدًى لِّلْمُتَّقِينَ", translation: "آن کتاب با عظمتی است که شک در آن راه ندارد؛ و مایه هدایت پرهیزکاران است." },
+            { globalAyah: 10, surahNo: 2, surahName: "البقره", ayahNo: 3, place: "مدنی", arabic: "الَّذِينَ يُؤْمِنُونَ بِالْغَيْبِ وَيُقِيمُونَ الصَّلَاةَ وَمِمَّا رَزَقْنَاهُمْ يُنفِقُونَ", translation: "پرهیزکاران کسانی هستند که به غیب (آنچه از حس پوشیده و پنهان است) ایمان می‌آورند؛ و نماز را برپا می‌دارند؛ و از تمام نعمت‌ها و مواهبی که به آنان روزی داده‌ایم، انفاق می‌کنند." },
+            { globalAyah: 11, surahNo: 2, surahName: "البقره", ayahNo: 4, place: "مدنی", arabic: "وَالَّذِينَ يُؤْمِنُونَ بِمَا أُنزِلَ إِلَيْكَ وَمَا أُنزِلَ مِن قَبْلِكَ وَبِالْآخِرَةِ هُمْ يُوقِنُونَ", translation: "و آنان که به آنچه بر تو نازل شده و آنچه پیش از تو بر پیامبران پیشین نازل گردیده، ایمان می‌آورند؛ و به رستاخیز یقین دارند." },
+            { globalAyah: 12, surahNo: 2, surahName: "البقره", ayahNo: 5, place: "مدنی", arabic: "أُوْلَئِكَ عَلَى هُدًى مِّن رَّبِّهِمْ وَأُوْلَئِكَ هُمُ الْمُفْلِحُونَ", translation: "آنان بر طریق هدایت پروردگارشانند؛ و آنان رستگارانند." },
+            { globalAyah: 13, surahNo: 2, surahName: "البقره", ayahNo: 6, place: "مدنی", arabic: "إِنَّ الَّذِينَ كَفَرُواْ سَوَاءٌ عَلَيْهِمْ أَأَنذَرْتَهُمْ أَمْ لَمْ تُنذِرْهُمْ لَا يُؤْمِنُونَ", translation: "کسانی که کافر شدند برای آنان تفاوت نمی‌کند که آنان را از عذاب الهی بترسانی یا نترسانی؛ ایمان نخواهند آورد." },
+            { globalAyah: 14, surahNo: 2, surahName: "البقره", ayahNo: 7, place: "مدنی", arabic: "خَتَمَ اللَّهُ عَلَى قُلُوبِهِمْ وَعَلَى سَمْعِهِمْ وَعَلَى أَبْصَارِهِمْ غِشَاوَةٌ وَلَهُمْ عَذَابٌ عَظِيمٌ", translation: "خدا بر دل‌ها و گوش‌های آنان مهر نهاده و بر چشم‌هایشان پرده‌ای افکنده شده و عذاب بزرگی در انتظار آن‌هاست." },
+            { globalAyah: 15, surahNo: 2, surahName: "البقره", ayahNo: 8, place: "مدنی", arabic: "وَمِنَ النَّاسِ مَن يَقُولُ آمَنَّا بِاللَّهِ وَبِالْيَوْمِ الْآخِرِ وَمَا هُم بِمُؤْمِنِينَ", translation: "گروهی از مردم کسانی هستند که می‌گویند به خدا و روز رستاخیز ایمان آورده‌ایم، در حالی که ایمان ندارند." },
+            { globalAyah: 16, surahNo: 2, surahName: "البقره", ayahNo: 9, place: "مدنی", arabic: "يُخَادِعُونَ اللَّهَ وَالَّذِينَ آمَنُوا وَمَا يَخْدَعُونَ إِلَّا أَنفُسَهُم وَمَا يَشْعُرُونَ", translation: "می‌خواهند خدا و مؤمنان را فریب دهند؛ در حالی که جز خودشان را فریب نمی‌دهند؛ اما نمی‌فهمند." },
+            { globalAyah: 17, surahNo: 2, surahName: "البقره", ayahNo: 10, place: "مدنی", arabic: "فِي قُلُوبِهِم مَّرَضٌ فَزَادَهُمُ اللَّهُ مَرَضاً وَلَهُم عَذَابٌ أَلِيمٌ بِمَا كَانُوا يَكْذِبُونَ", translation: "در دل‌های آنان یک نوع بیماری است؛ خداوند بر بیماری آنان افزوده و به خاطر دروغ‌هایی که می‌گفتند، عذاب دردناکی در انتظار آن‌هاست." },
+            { globalAyah: 18, surahNo: 2, surahName: "البقره", ayahNo: 11, place: "مدنی", arabic: "وَإِذَا قِيلَ لَهُمْ لَا تُفْسِدُواْ فِي الْأَرْضِ قَالُواْ إِنَّمَا نَحْنُ مُصْلِحُونَ", translation: "و هنگامی که به آنان گفته شود در زمین فساد نکنید می‌گویند ما فقط اصلاح‌کننده‌ایم!" },
+            { globalAyah: 19, surahNo: 2, surahName: "البقره", ayahNo: 12, place: "مدنی", arabic: "أَلَا إِنَّهُمْ هُمُ الْمُفْسِدُونَ وَلَكِن لَّا يَشْعُرُونَ", translation: "آگاه باشید این‌ها همان مفسدانند؛ ولی نمی‌فهمند." },
+            { globalAyah: 20, surahNo: 2, surahName: "البقره", ayahNo: 13, place: "مدنی", arabic: "وَإِذَا قِيلَ لَهُمْ آمِنُواْ كَمَا آمَنَ النَّاسُ قَالُواْ أَنُؤْمِنُ كَمَا آمَنَ السُّفَهَاء أَلا إِنَّهُمْ هُمُ السُّفَهَاء وَلَكِن لَّا يَعْلَمُونَ", translation: "و هنگامی که به آنان گفته شود همانند (سایر) مردم ایمان بیاورید، می‌گویند: آیا همچون ابلهان ایمان بیاوریم؟ بدانید این‌ها همان ابلهانند ولی نمی‌دانند." },
+            { globalAyah: 21, surahNo: 2, surahName: "البقره", ayahNo: 14, place: "مدنی", arabic: "وَإِذَا لَقُواْ الَّذِينَ آمَنُواْ قَالُواْ آمَنَّا وَإِذَا خَلَوْاْ إِلَى شَيَاطِينِهِمْ قَالُواْ إِنَّا مَعَكُمْ إِنَّمَا نَحْنُ مُسْتَهْزِئُونَ", translation: "و هنگامی که افراد با ایمان را ملاقات می‌کنند می‌گویند ما ایمان آورده‌ایم؛ (ولی) هنگامی که با شیطان‌های خود خلوت می‌کنند می‌گویند ما با شماییم، ما فقط آن‌ها را مسخره می‌کنیم!" },
+            { globalAyah: 22, surahNo: 2, surahName: "البقره", ayahNo: 15, place: "مدنی", arabic: "اللَّهُ يَسْتَهْزِىءُ بِهِمْ وَيَمُدُّهُمْ فِي طُغْيَانِهِمْ يَعْمَهُونَ", translation: "خداوند آنان را استهزا می‌کند؛ و آن‌ها را در طغیانشان نگه می‌دارد تا سرگردان شوند." }
+        ];
+
+        // وضعیت داخلی برنامه
+        let isOnlineMode = false;
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'khatm-quran-default';
+
+        let khatmState = {
+            khatmNumber: 1,
+            nextAyahToAssign: 1,
+            completedCount: 0
+        };
+        let feedList = [];
+        let activeAssignedAyah = null;
+        let isCurrentMarkedRead = false;
+        let participantName = "بنده خدا (ناشناس)";
+
+        // ابزار تبدیل اعداد به فارسی
+        function toPersianDigits(num) {
+            const farsiDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+            return num.toString().replace(/\d/g, x => farsiDigits[x]);
+        }
+
+        function getAyahByGlobalNumber(globalNo) {
+            const found = QURAN_DATA.find(item => item.globalAyah === globalNo);
+            if (found) return found;
+            return {
+                globalAyah: globalNo,
+                surahNo: 2,
+                surahName: "البقره (و ادامه قرآن)",
+                ayahNo: globalNo - 7,
+                place: "مدنی",
+                arabic: "وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ ۖ وَلَا تَعَاوَنُوا عَلَى الْإِثْمِ وَالْعُدْوَانِ",
+                translation: `این آیه شماره ${toPersianDigits(globalNo)} از کل قرآن کریم است. در نسخه کامل، متن دقیق این آیه به صورت خودکار بارگذاری می‌شود.`
+            };
+        }
+
+        function setConnectionBadge(online) {
+            const badge = document.getElementById('connBadge');
+            badge.classList.remove('hidden');
+            badge.classList.add('inline-flex');
+            if (online) {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-800/80 dark:text-emerald-200 border border-emerald-300/60 dark:border-emerald-600/50";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>آنلاین (زنده)</span>`;
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/50";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>حالت دمو</span>`;
+            }
+        }
+
+        // به‌روزرسانی رابط کاربری داشبورد
+        function updateDashboardUI() {
+            document.getElementById('khatmNumber').textContent = toPersianDigits(khatmState.khatmNumber);
+            document.getElementById('statNextAyah').textContent = toPersianDigits(khatmState.nextAyahToAssign);
+            document.getElementById('statCompletedAyahs').textContent = toPersianDigits(khatmState.completedCount);
+
+            const percent = (khatmState.completedCount / TOTAL_QURAN_AYAHS) * 100;
+            document.getElementById('statPercent').textContent = toPersianDigits(percent.toFixed(2)) + '٪';
+            document.getElementById('progressBar').style.width = `${Math.max(percent, 0.3)}%`;
+
+            const remaining = Math.max(TOTAL_QURAN_AYAHS - khatmState.completedCount, 0);
+            document.getElementById('remainingText').textContent = `${toPersianDigits(remaining.toLocaleString('en-US'))} آیه باقی‌مانده`;
+
+            const nextObj = getAyahByGlobalNumber(khatmState.nextAyahToAssign);
+            document.getElementById('welcomeNextTurn').textContent = `آیه ${toPersianDigits(nextObj.ayahNo)} (سوره ${nextObj.surahName})`;
+
+            renderFeed();
+        }
+
+        function renderFeed() {
+            const feedEl = document.getElementById('participantsFeed');
+            const countEl = document.getElementById('feedCount');
+            countEl.textContent = `${toPersianDigits(feedList.length)} مشارکت ثبت شده`;
+
+            if (feedList.length === 0) {
+                feedEl.innerHTML = `
+                    <div class="text-center py-6 text-slate-400 dark:text-emerald-200/50 text-sm">
+                        هنوز آیه‌ای ثبت نشده است. اولین نفر باشید!
+                    </div>`;
+                return;
+            }
+
+            const sorted = [...feedList].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            feedEl.innerHTML = sorted.slice(0, 20).map(item => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-cream-50 dark:bg-emerald-950/50 border border-gold-500/15 animate-fade-in-up">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-800 text-emerald-800 dark:text-gold-300 flex items-center justify-center font-bold text-xs shrink-0">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <div class="text-sm">
+                            <span class="font-bold text-emerald-900 dark:text-cream-100">${escapeHtml(item.name || 'ناشناس')}</span>
+                            <span class="text-slate-400 mx-1">•</span>
+                            <span class="text-emerald-700 dark:text-gold-300 font-medium">سوره ${item.surahName} آیه ${toPersianDigits(item.ayahNo)}</span>
+                        </div>
+                    </div>
+                    <span class="text-[11px] text-slate-400 dark:text-emerald-200/50 whitespace-nowrap">${item.timeStr || ''}</span>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+
+        // مقداردهی اولیه Firebase (با پشتیبانی از حالت خودکار محیط و تنظیمات دستی GitHub)
+        async function initFirebaseIfAvailable() {
+            let config = null;
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try { config = JSON.parse(__firebase_config); } catch (e) {}
+            } else if (MANUAL_FIREBASE_CONFIG.apiKey && MANUAL_FIREBASE_CONFIG.projectId) {
+                config = MANUAL_FIREBASE_CONFIG;
+            }
+
+            if (!config) {
+                setConnectionBadge(false);
+                updateDashboardUI();
+                return;
+            }
+
+            try {
+                const app = initializeApp(config);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                if (!currentUser) throw new Error("احراز هویت ناموفق بود.");
+
+                isOnlineMode = true;
+                setConnectionBadge(true);
+                setupRealtimeListeners();
+            } catch (err) {
+                console.warn("اتصال به Firebase برقرار نشد، حالت دمو فعال می‌شود:", err);
+                isOnlineMode = false;
+                setConnectionBadge(false);
+                updateDashboardUI();
+            }
+        }
+
+        function getStateDocRef() {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'khatm_state', 'current');
+        }
+
+        function getLogsCollectionRef() {
+            return collection(db, 'artifacts', appId, 'public', 'data', 'khatm_logs');
+        }
+
+        function setupRealtimeListeners() {
+            if (!db || !currentUser) return;
+
+            // شنود زنده وضعیت شمارنده ختم
+            onSnapshot(getStateDocRef(), (snapshot) => {
+                if (snapshot.exists()) {
+                    const data = snapshot.data();
+                    khatmState = {
+                        khatmNumber: data.khatmNumber || 1,
+                        nextAyahToAssign: data.nextAyahToAssign || 1,
+                        completedCount: data.completedCount || 0
+                    };
+                } else {
+                    setDoc(getStateDocRef(), khatmState).catch(() => {});
+                }
+                updateDashboardUI();
+            }, (error) => {
+                console.error("خطا در دریافت زنده وضعیت ختم:", error);
+            });
+
+            // شنود زنده فید مشارکت‌کنندگان
+            onSnapshot(getLogsCollectionRef(), (snapshot) => {
+                feedList = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderFeed();
+            }, (error) => {
+                console.error("خطا در دریافت زنده لیست مشارکت‌ها:", error);
+            });
+        }
+
+        // تخصیص یکتای آیه بعدی (با Firestore Transaction در حالت آنلاین)
+        window.claimNextAyah = async function () {
+            const nameInput = document.getElementById('participantNameInput');
+            if (nameInput && nameInput.value.trim()) {
+                participantName = nameInput.value.trim();
+            }
+
+            let assignedNumber = 1;
+
+            if (isOnlineMode && db && currentUser) {
+                try {
+                    const btn = document.getElementById('btnEnterKhatm');
+                    if (btn) btn.disabled = true;
+
+                    assignedNumber = await runTransaction(db, async (transaction) => {
+                        const stateRef = getStateDocRef();
+                        const stateDoc = await transaction.get(stateRef);
+                        let current = 1;
+                        let kNum = 1;
+                        let comp = 0;
+
+                        if (stateDoc.exists()) {
+                            const d = stateDoc.data();
+                            current = d.nextAyahToAssign || 1;
+                            kNum = d.khatmNumber || 1;
+                            comp = d.completedCount || 0;
+                        }
+
+                        let next = current + 1;
+                        if (next > TOTAL_QURAN_AYAHS) {
+                            next = 1;
+                            kNum += 1;
+                        }
+
+                        transaction.set(stateRef, {
+                            khatmNumber: kNum,
+                            nextAyahToAssign: next,
+                            completedCount: comp
+                        });
+
+                        return current;
+                    });
+                } catch (err) {
+                    console.error("خطا در تراکنش تخصیص آیه:", err);
+                    showToast("خطا در ارتباط با سرور. دوباره تلاش کنید.");
+                    return;
+                } finally {
+                    const btn = document.getElementById('btnEnterKhatm');
+                    if (btn) btn.disabled = false;
+                }
+            } else {
+                // حالت دمو / آفلاین
+                assignedNumber = khatmState.nextAyahToAssign;
+                khatmState.nextAyahToAssign = (assignedNumber >= TOTAL_QURAN_AYAHS) ? 1 : assignedNumber + 1;
+                updateDashboardUI();
+            }
+
+            document.getElementById('welcomeSection').classList.add('hidden');
+            const ayahSection = document.getElementById('ayahSection');
+            ayahSection.classList.remove('hidden', 'animate-fade-in-up');
+            void ayahSection.offsetWidth;
+            ayahSection.classList.add('animate-fade-in-up');
+
+            displayAyah(assignedNumber);
+        };
+
+        function displayAyah(globalNo) {
+            activeAssignedAyah = getAyahByGlobalNumber(globalNo);
+            isCurrentMarkedRead = false;
+
+            document.getElementById('participantBadge').textContent = `#${toPersianDigits(globalNo)}`;
+            document.getElementById('participantLabel').textContent = `${participantName} • نوبت آیه ${toPersianDigits(globalNo)}`;
+            document.getElementById('surahTitle').textContent = `سوره ${activeAssignedAyah.surahName} • آیه ${toPersianDigits(activeAssignedAyah.ayahNo)}`;
+            document.getElementById('ayahGlobalBadge').textContent = `آیه ${toPersianDigits(globalNo)} از ۶,۲۳۶`;
+            document.getElementById('revelationPlace').textContent = activeAssignedAyah.place;
+            document.getElementById('ayahArabic').textContent = activeAssignedAyah.arabic;
+            document.getElementById('ayahTranslation').textContent = activeAssignedAyah.translation;
+
+            document.getElementById('completedBanner').classList.add('hidden');
+            const btnMark = document.getElementById('btnMarkRead');
+            btnMark.disabled = false;
+            btnMark.classList.remove('opacity-60', 'cursor-not-allowed');
+            btnMark.innerHTML = `<i class="fa-solid fa-check"></i><span>خواندم و ثبت کن</span>`;
+        }
+
+        // ثبت قرائت آیه
+        window.markAyahAsRead = async function () {
+            if (!activeAssignedAyah || isCurrentMarkedRead) return;
+            isCurrentMarkedRead = true;
+
+            const timeStr = `ساعت ${new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })}`;
+            const logEntry = {
+                name: participantName,
+                globalAyah: activeAssignedAyah.globalAyah,
+                surahName: activeAssignedAyah.surahName,
+                ayahNo: activeAssignedAyah.ayahNo,
+                timeStr: timeStr,
+                timestamp: Date.now()
+            };
+
+            if (isOnlineMode && db && currentUser) {
+                try {
+                    await addDoc(getLogsCollectionRef(), logEntry);
+                    await runTransaction(db, async (transaction) => {
+                        const stateRef = getStateDocRef();
+                        const stateDoc = await transaction.get(stateRef);
+                        const d = stateDoc.exists() ? stateDoc.data() : khatmState;
+                        const newCompleted = (d.completedCount || 0) + 1;
+                        transaction.set(stateRef, {
+                            ...d,
+                            completedCount: newCompleted >= TOTAL_QURAN_AYAHS ? 0 : newCompleted
+                        });
+                    });
+                } catch (err) {
+                    console.error("خطا در ثبت آنلاین:", err);
+                }
+            } else {
+                feedList.unshift(logEntry);
+                khatmState.completedCount += 1;
+                if (khatmState.completedCount >= TOTAL_QURAN_AYAHS) {
+                    khatmState.completedCount = 0;
+                    khatmState.khatmNumber += 1;
+                }
+                updateDashboardUI();
+            }
+
+            document.getElementById('completedBanner').classList.remove('hidden');
+            const btnMark = document.getElementById('btnMarkRead');
+            btnMark.disabled = true;
+            btnMark.classList.add('opacity-60', 'cursor-not-allowed');
+            btnMark.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>ثبت شد</span>`;
+
+            showToast(`آیه ${toPersianDigits(activeAssignedAyah.ayahNo)} سوره ${activeAssignedAyah.surahName} ثبت شد.`);
+        };
+
+        // کپی متن آیه
+        window.copyAyah = function () {
+            if (!activeAssignedAyah) return;
+            const text = `${activeAssignedAyah.arabic}\n\n${activeAssignedAyah.translation}\n(سوره ${activeAssignedAyah.surahName} - آیه ${toPersianDigits(activeAssignedAyah.ayahNo)})\nترجمه آیت‌الله مکارم شیرازی`;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('متن آیه و ترجمه کپی شد.');
+            } catch (e) {
+                showToast('خطا در کپی متن.');
+            }
+            document.body.removeChild(ta);
+        };
+
+        // اشتراک‌گذاری
+        window.shareAyah = function () {
+            if (!activeAssignedAyah) return;
+            const text = `${activeAssignedAyah.arabic}\n\n${activeAssignedAyah.translation}\n(سوره ${activeAssignedAyah.surahName} - آیه ${toPersianDigits(activeAssignedAyah.ayahNo)})`;
+            if (navigator.share) {
+                navigator.share({ title: 'ختم قرآن دسته‌جمعی', text }).catch(() => {});
+            } else {
+                window.copyAyah();
+            }
+        };
+
+        // نمایش Toast
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        // مودال بازنشانی
+        window.openResetModal = () => {
+            const m = document.getElementById('resetModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+        window.closeResetModal = () => {
+            const m = document.getElementById('resetModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        };
+
+        window.confirmReset = async () => {
+            if (isOnlineMode && db && currentUser) {
+                try {
+                    await setDoc(getStateDocRef(), { khatmNumber: 1, nextAyahToAssign: 1, completedCount: 0 });
+                    const snap = await getDocs(getLogsCollectionRef());
+                    const deletes = snap.docs.map(d => deleteDoc(d.ref));
+                    await Promise.all(deletes);
+                } catch (err) {
+                    console.error("خطا در بازنشانی آنلاین:", err);
+                }
+            } else {
+                khatmState = { khatmNumber: 1, nextAyahToAssign: 1, completedCount: 0 };
+                feedList = [];
+                updateDashboardUI();
+            }
+
+            window.closeResetModal();
+            document.getElementById('ayahSection').classList.add('hidden');
+            document.getElementById('welcomeSection').classList.remove('hidden');
+            showToast('ختم بازنشانی شد و از آیه ۱ آغاز می‌شود.');
+        };
+
+        // تغییر حالت شب / روز (فقط در حافظه موقت جلسه)
+        window.toggleDarkMode = () => {
+            document.documentElement.classList.toggle('dark');
+        };
+
+        // شروع برنامه
+        initFirebaseIfAvailable();
+    </script>
+</body>
+</html>
